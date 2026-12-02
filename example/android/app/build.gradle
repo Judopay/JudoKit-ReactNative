@@ -81,7 +81,7 @@ android {
     applicationId "com.judopay.wallet"
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
-    versionCode 4138
+    versionCode((project.findProperty("versionCode") ?: 1).toString().toInteger())
     versionName "1.0"
     // This is for Detox test framework
     testBuildType System.getProperty('testBuildType', 'debug')
