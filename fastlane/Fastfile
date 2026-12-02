@@ -246,7 +246,7 @@ platform :android do
       tasks: ['clean', 'generateCodegenArtifactsFromSchema', 'assembleRelease'],
       project_dir: "#{@sample_apps_dir}/android",
       properties: {
-        "android.injected.version.code" => latest_release.nil? ? 1 : latest_release[:buildVersion].to_i + 1,
+        "versionCode" => latest_release.nil? ? 1 : latest_release[:buildVersion].to_i + 1,
       }
     )
 
