@@ -272,6 +272,15 @@ export interface JudoResponse {
   threeDSecure?: JudoThreeDSecure;
 }
 
+/**
+ * The result of a transaction that finished after the screens that started it were destroyed and
+ * recreated by Android (low memory, "Don't keep activities" or process death). Either the response,
+ * as the transaction's promise would have resolved it, or the error it would have been rejected with.
+ */
+export type JudoRecoveredTransactionResult =
+  | { response: JudoResponse; error?: undefined }
+  | { response?: undefined; error: { code: string; message?: string } };
+
 export interface JudoAuthorization {
   token: string;
   /**

@@ -77,6 +77,13 @@ internal val ReadableMap.isSandboxed: Boolean?
 internal val ReadableMap.packageVersion: String?
   get() = getOptionalString("packageVersion")
 
+/**
+ * Whether the app had a recovered-result listener when it started the transaction (see
+ * [JudoActivityEventListener]). Sent by the JS layer, not part of the public configuration.
+ */
+internal val ReadableMap.recoversResultOnHostRecreation: Boolean
+  get() = getOptionalBoolean("recoversResultOnHostRecreation") ?: false
+
 internal val ReadableMap.cardToken: String?
   get() = getOptionalString("cardToken")
 

@@ -9,7 +9,11 @@ jobs:
     with:
       app_file: app-production-release.apk
       app_id: com.judopay.wallet
-      exclude_tags: ravelin,objc_only,challenge_resilience
+      # The challenge resilience flows destroy the app's screens (or its process) during a 3DS2
+      # challenge, as Android does on its own under memory pressure. The No-UI ones are skipped: the
+      # RN sample app has no No-UI transactions screen.
+      include_tags: default,challenge_resilience
+      exclude_tags: ravelin,objc_only,no_ui
   maestro_tests_ios:
     uses: Judopay/github-actions/.github/workflows/ios-test-sample-apps-maestro.yml@master
     secrets: inherit

@@ -59,4 +59,13 @@ class JudoKitReactNativeModule(
   ) {
     moduleImpl.invokeApplePay(params, promise)
   }
+
+  override fun getRecoveredTransactionResult(promise: Promise) {
+    moduleImpl.getRecoveredTransactionResult(promise)
+  }
+
+  override fun invalidate() {
+    moduleImpl.invalidate()
+    super.invalidate()
+  }
 }

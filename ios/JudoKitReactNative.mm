@@ -123,6 +123,13 @@ RCT_EXPORT_METHOD(invokeGooglePay : (NSDictionary *)properties
            RCTErrorWithMessage(@"Feature not available on this platform"));
 }
 
+// Android only: iOS doesn't destroy the screens hosting React Native while a transaction runs, so
+// there is never a recovered result to return.
+RCT_EXPORT_METHOD(getRecoveredTransactionResult : (RCTPromiseResolveBlock)resolve
+                      reject : (RCTPromiseRejectBlock)reject) {
+    resolve([NSNull null]);
+}
+
 //----------------------------------------------
 // MARK: - Helper methods
 //----------------------------------------------

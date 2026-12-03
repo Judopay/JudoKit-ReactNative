@@ -20,6 +20,10 @@ import { appStorage } from '../Application';
 import { DEFAULT_SETTINGS_DATA, IS_ANDROID, IS_IOS } from '../Data/Constants';
 import { parseSettingsImport } from '../Data/SettingsImporter';
 import { importSettingsFromJson } from '../Data/SettingsImporter/settingsJsonPersistence';
+import {
+  setTransactionOrigin,
+  TransactionOrigin,
+} from '../Data/TransactionOrigin';
 
 interface PromiseForFeature {
   featureType: DemoFeatureType;
@@ -135,6 +139,7 @@ export const dispatch = ({
     return;
   }
 
+  setTransactionOrigin(TransactionOrigin.OTHER);
   promiseForFeature({ featureType, judo, configuration })
     .then(onSuccess)
     .catch(onError);

@@ -19,6 +19,10 @@ import {
   transformToListOfResultItems,
 } from '../../../../Functions';
 import {
+  setTransactionOrigin,
+  TransactionOrigin,
+} from '../../../../Data/TransactionOrigin';
+import {
   getBoolOrFalse,
   judoAuthorizationFromSettingsData,
   judoConfigurationFromSettingsData,
@@ -55,6 +59,7 @@ const NoUiPaymentsScreen: FC<
     const judo = new JudoPay(judoAuthorizationFromSettingsData());
     judo.isSandboxed = getBoolOrFalse(API_CONFIGURATION_KEYS.IS_SANDBOXED);
 
+    setTransactionOrigin(TransactionOrigin.OTHER);
     judo
       .invokeTransaction(
         type,

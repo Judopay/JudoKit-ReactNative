@@ -24,7 +24,12 @@ import {
   regeneratePaymentReferenceIfNeeded,
   transformToListOfResultItems,
 } from '../../../../Functions';
-import { JudoResponse } from 'judokit-react-native';
+import JudoPay, { JudoResponse } from 'judokit-react-native';
+import {
+  takeTransactionOrigin,
+  tokenizedCardFromResponse,
+  TransactionOrigin,
+} from '../../../../Data/TransactionOrigin';
 import {
   DemoFeature,
   RootStackParamList,
@@ -87,6 +92,29 @@ const HomeScreen: FC<
 
   const onSuccess = (response: JudoResponse) =>
     navigate(Screen.RESULT, { items: transformToListOfResultItems(response) });
+
+  // Android can destroy and recreate the app's screens while a transaction's UI or 3DS2 challenge
+  // shows (low memory, "Don't keep activities"). The app then restarts on this screen and the
+  // transaction's promise settles into the callbacks of the screens that are gone, so its result is
+  // picked up here instead.
+  useEffect(() => {
+    const subscription = JudoPay.addRecoveredTransactionResultListener(
+      ({ response, error }) => {
+        const origin = takeTransactionOrigin();
+        if (response && origin === TransactionOrigin.TOKENIZE_CARD) {
+          navigate(Screen.TOKEN_PAYMENTS, {
+            recoveredCard: tokenizedCardFromResponse(response),
+          });
+        } else if (response) {
+          onSuccess(response);
+        } else if (error) {
+          onError(new Error(error.message ?? 'Transaction failed'));
+        }
+      }
+    );
+    return () => subscription.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onNavigate = (screen: Screen, props?: Record<string, any>) =>
     // @ts-ignore

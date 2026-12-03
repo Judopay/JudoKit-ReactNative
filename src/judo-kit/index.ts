@@ -1,13 +1,14 @@
 import type {
   JudoAuthorization,
   JudoConfiguration,
+  JudoRecoveredTransactionResult,
   JudoResponse,
   JudoTransactionMode,
   JudoTransactionType,
 } from '../types';
 
 import { version as packageVersion } from '../../package.json';
-import { NativeModules, Platform } from 'react-native';
+import { DeviceEventEmitter, NativeModules, Platform } from 'react-native';
 
 const LINKING_ERROR =
   `The package 'judokit-react-native' doesn't seem to be linked. Make sure: \n\n` +
@@ -25,6 +26,35 @@ const JudoKitReactNative = NativeModules.JudoKitReactNative
         },
       }
     );
+
+/** Emitted by the Android module when a recovered transaction result becomes available. */
+const RECOVERED_TRANSACTION_RESULT_EVENT = 'JudoKitRecoveredTransactionResult';
+
+/**
+ * A recovered result that the native module already handed out, but whose listener was removed
+ * before it arrived (e.g. React StrictMode mounting, unmounting and remounting an effect). The native
+ * module hands a result out only once, so it is kept here for the next listener or
+ * `getRecoveredTransactionResult` call, and discarded when a new transaction starts, as native does.
+ */
+let unclaimedRecoveredResult: JudoRecoveredTransactionResult | null = null;
+
+/**
+ * How many recovered-result listeners are added. When a transaction starts with at least one, the
+ * native module leaves its promise unsettled if Android recreates the screens while it runs, and
+ * delivers the result only to the listener. Without one, the promise is settled as before, as the
+ * app has no other way to learn the outcome.
+ */
+let recoveredResultListenerCount = 0;
+
+/** The parameter that tells the native module which of the two the transaction gets. */
+const recoveryParameters = () => ({
+  recoversResultOnHostRecreation: recoveredResultListenerCount > 0,
+});
+
+/** Called by every method that starts a transaction: a recovered result is stale from then on. */
+const discardUnclaimedRecoveredResult = () => {
+  unclaimedRecoveredResult = null;
+};
 
 // TODO: Rename this to `JudoKit`.
 export class JudoPay {
@@ -93,7 +123,9 @@ export class JudoPay {
     const params = {
       ...this.generateTransactionTypeParameters(type, configuration),
       packageVersion,
+      ...recoveryParameters(),
     };
+    discardUnclaimedRecoveredResult();
     return JudoKitReactNative.invokeTransaction(params);
   }
 
@@ -139,7 +171,9 @@ export class JudoPay {
         cardScheme,
       },
       packageVersion,
+      ...recoveryParameters(),
     };
+    discardUnclaimedRecoveredResult();
     return JudoKitReactNative.performTokenTransaction(params);
   }
 
@@ -181,7 +215,9 @@ export class JudoPay {
     const params = {
       ...this.generateTransactionModeParameters(mode, configuration),
       packageVersion,
+      ...recoveryParameters(),
     };
+    discardUnclaimedRecoveredResult();
     return JudoKitReactNative.invokeGooglePay(params);
   }
 
@@ -201,8 +237,107 @@ export class JudoPay {
     const params = {
       ...this.generateTransactionModeParameters(mode, configuration),
       packageVersion,
+      ...recoveryParameters(),
     };
+    discardUnclaimedRecoveredResult();
     return JudoKitReactNative.invokePaymentMethodScreen(params);
+  }
+
+  //------------------------------------------------------------------
+  // Recovered transaction results (Android)
+  //------------------------------------------------------------------
+
+  /**
+   * Returns the result of a transaction that finished after Android destroyed and recreated the
+   * screens that started it (under memory pressure, with "Don't keep activities", or after killing
+   * the app's process while the payment UI or a 3DS2 challenge was showing), or null if there is none.
+   *
+   * If a listener added with {@link addRecoveredTransactionResultListener} was in place when the
+   * transaction started, its promise never settles in that case: its callbacks belong to the React
+   * components that were unmounted when the screens were recreated, and the result comes only
+   * through this method and the listener, so it is never handled twice. Code after the promise,
+   * including `finally` blocks, doesn't run either: reset any state it would have reset (e.g. a
+   * "payment in progress" flag) when you handle the recovered result. Without such a listener, the
+   * promise settles as usual, and this method returns a result only after the app's process was
+   * killed while the transaction ran.
+   *
+   * A result is returned only once, and is discarded when a new transaction starts.
+   *
+   * Always resolves null on iOS. Most apps should use {@link addRecoveredTransactionResultListener}.
+   */
+  public static getRecoveredTransactionResult(): Promise<JudoRecoveredTransactionResult | null> {
+    if (Platform.OS !== 'android') {
+      return Promise.resolve(null);
+    }
+    if (unclaimedRecoveredResult) {
+      const result = unclaimedRecoveredResult;
+      unclaimedRecoveredResult = null;
+      return Promise.resolve(result);
+    }
+    return JudoKitReactNative.getRecoveredTransactionResult();
+  }
+
+  /**
+   * Calls `listener` with the result of a transaction whose screens Android destroyed and recreated
+   * while it ran (see {@link getRecoveredTransactionResult}): once for a result already waiting when
+   * the listener is added, and then whenever such a result arrives.
+   *
+   * Add it from a screen that is mounted when the app starts (e.g. the root screen), before starting
+   * transactions, and handle the result as the transaction's promise would have been handled. Use a
+   * single listener: each result is delivered once. While one is added, a transaction's promise no
+   * longer settles when Android recreates the screens that started it (see
+   * {@link getRecoveredTransactionResult}).
+   *
+   * @returns an object whose `remove()` stops the listener.
+   */
+  public static addRecoveredTransactionResultListener(
+    listener: (result: JudoRecoveredTransactionResult) => void
+  ): { remove: () => void } {
+    if (Platform.OS !== 'android') {
+      return { remove: () => {} };
+    }
+
+    let removed = false;
+    recoveredResultListenerCount += 1;
+    const deliverRecoveredResult = () => {
+      // Only a failure to read the result is ignored; an error thrown by `listener` is left to
+      // surface as an unhandled rejection rather than being silently swallowed.
+      JudoPay.getRecoveredTransactionResult()
+        .then(
+          (result) => result,
+          () => null
+        )
+        .then((result) => {
+          if (!result) {
+            return;
+          }
+          if (removed) {
+            // Removed while the native module was handing the result out: keep it for the
+            // listeners still added, or for the next one, rather than losing it.
+            unclaimedRecoveredResult = result;
+            DeviceEventEmitter.emit(RECOVERED_TRANSACTION_RESULT_EVENT);
+            return;
+          }
+          listener(result);
+        });
+    };
+
+    const subscription = DeviceEventEmitter.addListener(
+      RECOVERED_TRANSACTION_RESULT_EVENT,
+      deliverRecoveredResult
+    );
+    deliverRecoveredResult();
+
+    return {
+      remove: () => {
+        if (removed) {
+          return;
+        }
+        removed = true;
+        recoveredResultListenerCount -= 1;
+        subscription.remove();
+      },
+    };
   }
 
   //------------------------------------------------------------------

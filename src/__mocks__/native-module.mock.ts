@@ -27,6 +27,9 @@ const JudoKitReactNative = {
   performTokenTransaction: jest.fn(() => Promise.resolve(mockResponse)),
   isApplePayAvailableWithConfiguration: jest.fn(() => Promise.resolve(false)),
   fetchTransactionDetails: jest.fn(() => Promise.resolve(mockResponse)),
+  getRecoveredTransactionResult: jest.fn((): Promise<unknown> =>
+    Promise.resolve(null)
+  ),
 };
 
 NativeModules.JudoKitReactNative = JudoKitReactNative;

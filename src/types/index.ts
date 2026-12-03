@@ -24,6 +24,7 @@ export {
   JudoCardDetails,
   JudoConsumer,
   JudoResponse,
+  JudoRecoveredTransactionResult,
   JudoAuthorization,
   JudoRecommendationConfiguration,
   JudoVirtualPan,

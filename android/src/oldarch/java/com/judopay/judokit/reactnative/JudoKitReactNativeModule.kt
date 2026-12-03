@@ -52,4 +52,14 @@ class JudoKitReactNativeModule(
   ) {
     moduleImpl.fetchTransactionDetails(options, promise)
   }
+
+  @ReactMethod
+  fun getRecoveredTransactionResult(promise: Promise) {
+    moduleImpl.getRecoveredTransactionResult(promise)
+  }
+
+  override fun invalidate() {
+    moduleImpl.invalidate()
+    super.invalidate()
+  }
 }
