@@ -267,7 +267,7 @@ class JudoActivityEventListener(
     data: Intent?,
   ): TransactionOutcome {
     if (resultCode == RESULT_CANCELED) {
-      return TransactionOutcome.Failure("JudoActivity finished without a result (RESULT_CANCELED)")
+      return TransactionOutcome.Failure(JudoError.userCancelled().message)
     }
 
     if (data == null) {
