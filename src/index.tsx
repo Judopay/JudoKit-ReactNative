@@ -31,6 +31,7 @@ export {
   JudoCardDetails,
   JudoConsumer,
   JudoResponse,
+  JudoRecoveredTransactionResult,
   JudoAuthorization,
   JudoPaymentSummaryItem,
   JudoShippingMethod,

@@ -11,6 +11,7 @@ export interface Spec extends TurboModule {
   invokeGooglePay(params: Object): Promise<JudoResponse>;
   isApplePayAvailableWithConfiguration(params: Object): Promise<JudoResponse>;
   fetchTransactionDetails(params: Object): Promise<JudoResponse>;
+  getRecoveredTransactionResult(): Promise<Object | null>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('JudoKitReactNative');

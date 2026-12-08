@@ -1,5 +1,6 @@
 import { SectionListData } from 'react-native';
 import { ResultItem } from '../../Application/ApplicationRouter/Screens/ResultScreen';
+import { TokenizedCard } from '../TransactionOrigin';
 
 export interface SettingsData {
   apiConfiguration: {
@@ -275,6 +276,11 @@ export interface SingleSelectionTableParams {
   selectedItemId: string;
 }
 
+export interface TokenPaymentsParams {
+  /** A card saved by "Tokenize a new card", recovered after the app's screens were recreated. */
+  recoveredCard?: TokenizedCard;
+}
+
 export interface ResultParams {
   items: Array<ResultItem>;
 }
@@ -289,7 +295,7 @@ export type RootStackParamList = {
   SettingsThreeDSUI: undefined;
   SettingsApplePay: undefined;
   SettingsGooglePay: undefined;
-  TokenPayments: undefined;
+  TokenPayments: TokenPaymentsParams | undefined;
 };
 
 export enum DemoFeatureType {

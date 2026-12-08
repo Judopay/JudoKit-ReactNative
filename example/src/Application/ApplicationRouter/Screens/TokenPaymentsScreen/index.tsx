@@ -22,6 +22,11 @@ import {
   regeneratePaymentReferenceIfNeeded,
   transformToListOfResultItems,
 } from '../../../../Functions';
+import {
+  setTransactionOrigin,
+  tokenizedCardFromResponse,
+  TransactionOrigin,
+} from '../../../../Data/TransactionOrigin';
 
 import {
   getBoolOrFalse,
@@ -31,7 +36,7 @@ import {
 
 const TokenPaymentsScreen: FC<
   NativeStackScreenProps<RootStackParamList, Screen.TOKEN_PAYMENTS>
-> = () => {
+> = ({ route }) => {
   const {
     colors: { background: backgroundColor },
   } = useTheme();
@@ -49,11 +54,23 @@ const TokenPaymentsScreen: FC<
     setIsValid(scheme.length > 0 && token.length > 0);
   }, [token, scheme]);
 
+  // A card tokenized here whose result arrived after the app's screens were recreated: the Home
+  // screen reopens this screen with it, so it can be used as if the tokenization finished here.
+  const recoveredCard = route.params?.recoveredCard;
+  useEffect(() => {
+    if (recoveredCard) {
+      setToken(recoveredCard.token);
+      setScheme(recoveredCard.scheme);
+      setCardholderName(recoveredCard.cardholderName);
+    }
+  }, [recoveredCard]);
+
   const invokeSaveCard = () => {
     setIsLoading(true);
 
     const judo = new JudoPay(judoAuthorizationFromSettingsData());
     judo.isSandboxed = getBoolOrFalse(API_CONFIGURATION_KEYS.IS_SANDBOXED);
+    setTransactionOrigin(TransactionOrigin.TOKENIZE_CARD);
     judo
       .invokeTransaction(
         JudoTransactionType.SaveCard,
@@ -61,16 +78,11 @@ const TokenPaymentsScreen: FC<
       )
       .then((result) => {
         setIsLoading(false);
-        const { cardDetails = {} } = result;
-        const {
-          cardToken = '',
-          cardScheme = '',
-          cardHolderName = '',
-        } = cardDetails;
+        const card = tokenizedCardFromResponse(result);
 
-        setToken(cardToken);
-        setScheme(cardScheme);
-        setCardholderName(cardHolderName);
+        setToken(card.token);
+        setScheme(card.scheme);
+        setCardholderName(card.cardholderName);
       })
       .catch((error) => {
         setIsLoading(false);
@@ -88,6 +100,7 @@ const TokenPaymentsScreen: FC<
     const name = cardholderName.length > 0 ? cardholderName : undefined;
 
     const performTransaction = () => {
+      setTransactionOrigin(TransactionOrigin.OTHER);
       judo
         .performTokenTransaction(
           mode,
