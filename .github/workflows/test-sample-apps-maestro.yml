@@ -8,6 +8,8 @@ jobs:
     uses: Judopay/github-actions/.github/workflows/android-test-sample-apps-maestro.yml@master
     secrets: inherit
     with:
+      # Named, so a run called from another repo still tests this app.
+      sdk_repository: Judopay/JudoKit-ReactNative
       app_file: app-production-release.apk
       app_id: com.judopay.wallet
       # The challenge resilience flows destroy the app's screens (or its process) during a 3DS2
@@ -19,5 +21,6 @@ jobs:
     uses: Judopay/github-actions/.github/workflows/ios-test-sample-apps-maestro.yml@master
     secrets: inherit
     with:
+      sdk_repository: Judopay/JudoKit-ReactNative
       flavor: react-native
       exclude_tags: ravelin,android_only,objc_only
