@@ -33,11 +33,31 @@ npm install judokit-react-native
 
 ### iOS
 
+The module supports both CocoaPods and Swift Package Manager. Use whichever your app is set up with; you don't need to change anything in the library.
+
+#### CocoaPods
+
 Install the native dependencies:
 
 ```sh
 cd ios && bundle exec pod install
 ```
+
+#### Swift Package Manager (React Native 0.87+)
+
+The module ships its own `Package.swift`, so React Native's SwiftPM autolinking picks it up like any other native module. In an app that already uses SwiftPM, refresh the packages after installing:
+
+```sh
+npx react-native spm
+```
+
+To move an existing CocoaPods app to SwiftPM, run `npx react-native spm add --deintegrate` (see the React Native docs). Every other native module in your app must support SwiftPM too.
+
+JudoKit-iOS and its dependencies (Judo3DS2, TrustKit, RavelinEncrypt) are fetched from their GitHub repositories by Xcode. If your app also depends on JudoKit-iOS directly, use the same version as this module (6.6.0).
+
+For a working SPM setup, see the [`example-spm`](example-spm) sample app in this repo.
+
+Known limitation: React Native's remote package mode (`RN_SPM_REMOTE_URL`) isn't supported yet.
 
 ### Android
 

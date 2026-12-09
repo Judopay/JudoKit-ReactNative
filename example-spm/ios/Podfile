@@ -1,0 +1,9 @@
+# This sample app uses Swift Package Manager, not CocoaPods.
+#
+# The file exists only because @react-native-community/cli locates the iOS
+# project by looking for a Podfile; without it, `react-native config` reports
+# no iOS project and SwiftPM autolinking ("Sync SPM Autolinking") fails.
+#
+# To set up or refresh the native packages run:  yarn example-spm spm
+
+raise "example-spm uses Swift Package Manager. Run `yarn example-spm spm` instead of `pod install`."
