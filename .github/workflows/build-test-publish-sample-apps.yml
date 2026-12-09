@@ -31,3 +31,7 @@ jobs:
     needs: build_and_test_sample_apps
     secrets:
       google_cloud_service_account_key: ${{ secrets.google_cloud_service_account_key }}
+  test_sample_apps_maestro:
+    uses: ./.github/workflows/test-sample-apps-maestro.yml
+    needs: publish_sample_apps
+    secrets: inherit
