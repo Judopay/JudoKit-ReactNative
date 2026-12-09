@@ -2,6 +2,7 @@ name: Test Sample Apps with Maestro
 
 on:
   workflow_dispatch:
+  workflow_call:
 jobs:
   maestro_tests_android:
     uses: Judopay/github-actions/.github/workflows/android-test-sample-apps-maestro.yml@master
