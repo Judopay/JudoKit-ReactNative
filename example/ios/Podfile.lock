@@ -1478,7 +1478,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-vector-icons-ionicons (12.3.0)
+  - react-native-vector-icons-ionicons (14.0.0)
   - React-NativeModulesApple (0.88.1):
     - hermes-engine
     - React-bridging
@@ -1917,7 +1917,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNGestureHandler (2.33.1):
+  - RNGestureHandler (3.5.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -1940,7 +1940,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNPermissions (5.7.0):
+  - RNPermissions (5.7.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -1963,7 +1963,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNScreens (4.30.1):
+  - RNScreens (4.31.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -1986,9 +1986,9 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
-    - RNScreens/common (= 4.30.1)
+    - RNScreens/common (= 4.31.0)
     - Yoga
-  - RNScreens/common (4.30.1):
+  - RNScreens/common (4.31.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2403,7 +2403,7 @@ SPEC CHECKSUMS:
   React-mutationobservernativemodule: b97a67c29f724d18a92379e7390f24350acb433a
   react-native-mmkv-storage: 2df8795b943dc3ed169c7f269e3b2479e22d765f
   react-native-safe-area-context: 56700b839169ce88ffcec68c40447916fe512462
-  react-native-vector-icons-ionicons: ad07e944a092a5cf71b8b569d8f5ce2bf674c415
+  react-native-vector-icons-ionicons: 5eb068ae5d46f771670147bf2bd08a09d9ad308a
   React-NativeModulesApple: 8cfb2f308f48c48068c96b932e7f0e4297c23342
   React-networking: 3325cf73ecbdaacab0da91260b094baf36061a56
   React-oscompat: a776760fdfa152e12114f8c30d833963daac27e1
@@ -2443,9 +2443,9 @@ SPEC CHECKSUMS:
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   ReactNativeLaunchArguments: 630d8f7b38a9212ca82ef67ef8256249f29a3d4c
   RNCMaskedView: 89bb912716973f9715102cfe932f3ca6793b21f9
-  RNGestureHandler: 0124c0b5117c1376f013aaac888ed4134ca88b58
-  RNPermissions: a0f2c268c3b5bbfc22fbb95cd0f6adc0977da846
-  RNScreens: f15a5bda1ddeff8575b8ce41d83885b67129f84b
+  RNGestureHandler: d876bfb330b845e146eb1ac19bd191bbef439d15
+  RNPermissions: 76992e74e0aef74874564d385d4eeb1fe4375521
+  RNScreens: 18f97792774f5a95f9fccd4f9d39573cac31ccb4
   RNSnackbar: b5f26d046a4b571e2e687b3ec2ba79d4d018a862
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   TrustKit: 1050f3ce0595f8ed775f1237b7f590e3a4f93e91
