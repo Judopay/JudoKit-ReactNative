@@ -29,6 +29,24 @@ allprojects {
     // This is for Detox test framework
     maven { url("$rootDir/../node_modules/detox/Detox-android") }
   }
+
+  // AGP's Unified Test Platform (UTP) tooling pulls in vulnerable transitive dependencies.
+  // These configurations are build-time test tooling only and never end up in the APK/AAR;
+  // force patched versions there until a newer AGP bumps them.
+  configurations.matching { it.name.startsWith("unified-test-platform") }.configureEach {
+    resolutionStrategy.eachDependency { details ->
+      def requested = details.requested
+      if (requested.group == "io.netty") {
+        // via grpc-netty
+        details.useVersion("4.1.137.Final")
+        details.because("CVE-2026-75595, CVE-2026-44249: netty-handler < 4.1.137.Final")
+      } else if (requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on")) {
+        // via com.android.tools:sdk-common; bcprov/bcpkix/bcutil kept on the same version
+        details.useVersion("1.85")
+        details.because("CVE-2026-8763: bcprov-jdk18on < 1.85")
+      }
+    }
+  }
 }
 
 // NDK r27 links native libraries with 4 KB page alignment by default. Libraries that build
