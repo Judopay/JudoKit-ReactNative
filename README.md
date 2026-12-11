@@ -2,7 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/judokit-react-native.svg)](https://www.npmjs.com/package/judokit-react-native)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![React Native](https://img.shields.io/badge/React%20Native-%3E%3D0.86-blue.svg)](https://reactnative.dev)
+[![React Native](https://img.shields.io/badge/React%20Native-%3E%3D0.87-blue.svg)](https://reactnative.dev)
 [![npm unpacked size](https://img.shields.io/npm/unpacked-size/judokit-react-native)](https://www.npmjs.com/package/judokit-react-native)
 [![GitHub Actions](https://github.com/Judopay/JudoKit-ReactNative/actions/workflows/build-test-sdk.yml/badge.svg)](https://github.com/Judopay/JudoKit-ReactNative/actions/workflows/build-test-sdk.yml)
 
@@ -14,7 +14,7 @@ A React Native module for the Judopay native [JudoKit-iOS](https://github.com/Ju
 
 | | Minimum |
 | --- | --- |
-| React Native | 0.86 |
+| React Native | 0.87 |
 | iOS | 15.1 (the React Native `min_ios_version_supported`) |
 | Android | API 24 (`minSdkVersion`), `compileSdkVersion` 37 |
 | Node.js | 22.11 |
@@ -43,7 +43,7 @@ Install the native dependencies:
 cd ios && bundle exec pod install
 ```
 
-#### Swift Package Manager (React Native 0.87+)
+#### Swift Package Manager
 
 The module ships its own `Package.swift`, so React Native's SwiftPM autolinking picks it up like any other native module. In an app that already uses SwiftPM, refresh the packages after installing:
 

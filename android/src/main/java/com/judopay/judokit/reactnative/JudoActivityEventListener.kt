@@ -3,6 +3,7 @@ package com.judopay.judokit.reactnative
 import android.app.Activity
 import android.app.Activity.RESULT_CANCELED
 import android.content.Intent
+import androidx.core.content.IntentCompat
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.BaseActivityEventListener
 import com.facebook.react.bridge.Promise
@@ -277,11 +278,11 @@ class JudoActivityEventListener(
     return try {
       when (resultCode) {
         PAYMENT_ERROR, PAYMENT_CANCELLED -> {
-          TransactionOutcome.Failure(data.getParcelableExtra<JudoError>(JUDO_ERROR)?.message)
+          TransactionOutcome.Failure(IntentCompat.getParcelableExtra(data, JUDO_ERROR, JudoError::class.java)?.message)
         }
 
         PAYMENT_SUCCESS -> {
-          TransactionOutcome.Success(data.getParcelableExtra<JudoResult>(JUDO_RESULT))
+          TransactionOutcome.Success(IntentCompat.getParcelableExtra(data, JUDO_RESULT, JudoResult::class.java))
         }
 
         else -> {
