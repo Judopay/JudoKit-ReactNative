@@ -1,0 +1,31 @@
+{
+  "name": "judokit-react-native-example-spm",
+  "version": "7.2.0",
+  "private": true,
+  "scripts": {
+    "ios": "react-native run-ios",
+    "start": "react-native start",
+    "spm": "react-native spm",
+    "build:ios": "cd ios && xcodebuild -project JudoKitReactNativeExampleSPM.xcodeproj -scheme JudoKitReactNativeExampleSPM -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build"
+  },
+  "dependencies": {
+    "react": "19.3.0",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@babel/preset-env": "^7.28.0",
+    "@babel/runtime": "^7.28.2",
+    "@react-native-community/cli": "20.2.0",
+    "@react-native-community/cli-platform-ios": "20.2.0",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/metro-config": "0.88.1",
+    "@react-native/typescript-config": "0.88.1",
+    "@types/react": "^19.2.0",
+    "babel-plugin-module-resolver": "^5.0.3",
+    "react-native-monorepo-config": "^0.1.9"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
+}

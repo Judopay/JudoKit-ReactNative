@@ -285,7 +285,7 @@ internal fun getAddress(options: ReadableMap): Address? {
       .setTown(options.cardAddressTown)
       .setPostCode(options.cardAddressPostCode)
       .setCountryCode(options.cardAddressCountryCode)
-      .setState(options.cardAddressState)
+      .setAdministrativeDivision(options.cardAddressState)
       .build()
   }
   return null

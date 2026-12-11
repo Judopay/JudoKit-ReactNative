@@ -95,3 +95,8 @@ coverage/
 
 # Detox
 example/artifacts
+
+# Swift Package Manager
+ios/.build/
+ios/.swiftpm/
+ios/Package.resolved

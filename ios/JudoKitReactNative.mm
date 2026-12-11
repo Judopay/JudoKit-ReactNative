@@ -23,10 +23,9 @@
 //  SOFTWARE.
 
 #import "JudoKitReactNative.h"
+#import "JudoKitImports.h"
 #import "RNApplePayWrappers.h"
 #import "RNWrappers.h"
-#import <JudoKit-iOS/JPError+Additions.h>
-#import <JudoKit-iOS/JudoKit_iOS.h>
 #import <React/RCTUtils.h>
 
 static NSString *kJudoPromiseRejectionCode = @"JUDO_ERROR";
@@ -252,13 +251,9 @@ RCT_EXPORT_METHOD(getRecoveredTransactionResult : (RCTPromiseResolveBlock)resolv
     return YES;
 }
 
-#ifdef RCT_NEW_ARCH_ENABLED
-
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params {
     return std::make_shared<facebook::react::NativeJudoKitReactNativeModuleSpecJSI>(params);
 }
-
-#endif
 
 @end

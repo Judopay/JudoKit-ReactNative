@@ -1,0 +1,94 @@
+name: ReactNative Build SDK with Swift Package Manager
+
+# Packs the library as npm would publish it, installs it into a fresh React
+# Native app, converts the app to SwiftPM (`npx react-native spm`) and builds
+# it. Guards ios/Package.swift, which the CocoaPods sample-app builds don't use.
+
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '*.podspec'
+      - 'package.json'
+      - 'example-spm/**'
+      - 'scripts/spm-smoke-test.sh'
+      - 'scripts/check-native-versions.js'
+      - 'example/ios/Podfile.lock'
+      - '.github/workflows/build-test-sdk-spm.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spm_smoke_test:
+    name: SPM build (React Native ${{ matrix.react-native }})
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # 0.87 is the first React Native release with SwiftPM autolinking.
+        react-native: ['0.87.1', '0.88.1']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Check native SDK versions are in sync
+        run: node scripts/check-native-versions.js
+
+      - name: Cache React Native SPM artifacts and Swift packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/ReactNative
+            ~/Library/Caches/org.swift.swiftpm
+          key: spm-${{ runner.os }}-rn${{ matrix.react-native }}-${{ hashFiles('ios/Package.swift') }}
+          restore-keys: |
+            spm-${{ runner.os }}-rn${{ matrix.react-native }}-
+
+      - name: Build a fresh app with Swift Package Manager
+        run: scripts/spm-smoke-test.sh "${{ matrix.react-native }}" "$RUNNER_TEMP/spm-smoke"
+
+  example_spm:
+    name: Build example-spm (SPM sample app)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Cache React Native SPM artifacts and Swift packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/ReactNative
+            ~/Library/Caches/org.swift.swiftpm
+          key: spm-${{ runner.os }}-example-spm-${{ hashFiles('ios/Package.swift', 'yarn.lock') }}
+          restore-keys: |
+            spm-${{ runner.os }}-example-spm-
+
+      - name: Set up Swift packages
+        run: yarn example-spm spm update --yes
+
+      - name: Build
+        run: yarn example-spm build:ios

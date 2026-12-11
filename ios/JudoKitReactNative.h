@@ -22,15 +22,10 @@
 //  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 //  SOFTWARE.
 
+#import <Foundation/Foundation.h>
+#import <JudoKitReactNativeSpec/JudoKitReactNativeSpec.h>
+
 static const NSErrorDomain _Nonnull RNJudoErrorDomain = @"com.judopay.react-native.error-domain";
 
-#ifdef RCT_NEW_ARCH_ENABLED
-#import <JudoKitReactNativeSpec/JudoKitReactNativeSpec.h>
 @interface JudoKitReactNative : NativeJudoKitReactNativeModuleSpecBase <NativeJudoKitReactNativeModuleSpec>
-
-#else
-#import <React/RCTBridgeModule.h>
-@interface JudoKitReactNative : NSObject <RCTBridgeModule>
-
-#endif
 @end

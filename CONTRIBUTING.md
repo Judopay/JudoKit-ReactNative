@@ -17,7 +17,8 @@ Before you start make sure you have the following installed:
 This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
 
 - The library package in the root directory.
-- An example app in the `example/` directory.
+- An example app in the `example/` directory (CocoaPods on iOS).
+- A minimal iOS app in the `example-spm/` directory that uses the library through Swift Package Manager.
 
 To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
 
@@ -54,6 +55,15 @@ To run the example app on iOS:
 ```sh
 yarn example ios
 ```
+
+To check the Swift Package Manager integration (`ios/Package.swift`), run the SPM sample app. See [example-spm/README.md](/example-spm/README.md):
+
+```sh
+yarn example-spm spm
+yarn example-spm ios
+```
+
+If you change native dependencies, keep `JudoKit-ReactNative.podspec` and `ios/Package.swift` in sync; `yarn lint` checks the JudoKit-iOS version, and that the Judo3DS2-iOS pin in `Package.swift` matches what JudoKit-iOS requires (read from `example/ios/Podfile.lock`, so run `pod install` there after bumping JudoKit-iOS). `scripts/spm-smoke-test.sh [react-native-version]` builds a fresh app against the packed library, as CI does.
 
 Make sure your code passes TypeScript, ESLint, clang-format and ktlint. Run the following to verify:
 
